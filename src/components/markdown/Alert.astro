@@ -1,0 +1,56 @@
+---
+import type { AlertKind, MarkdownNode } from './parse';
+
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'alert' }>;
+}
+
+const {
+	node: { variant },
+} = Astro.props;
+const labels: Record<AlertKind, string> = {
+	note: 'Note',
+	tip: 'Tip',
+	important: 'Important',
+	warning: 'Warning',
+	caution: 'Caution',
+};
+---
+
+<aside
+	class:list={['readme-alert', `readme-alert-${variant}`]}
+	aria-label={labels[variant]}
+>
+	<p class="readme-alert-title">{labels[variant]}</p>
+	<slot />
+</aside>
+
+<style>
+	.readme-alert {
+		margin-block: 1rem;
+		padding: 1rem;
+		border: 2px solid currentColor;
+		border-inline-start-width: 6px;
+	}
+
+	.readme-alert-title {
+		margin-bottom: 0.5rem;
+		font-weight: bold;
+	}
+
+	.readme-alert-note {
+		border-color: #0969da;
+	}
+	.readme-alert-tip {
+		border-color: #1a7f37;
+	}
+	.readme-alert-important {
+		border-color: #8250df;
+	}
+	.readme-alert-warning {
+		border-color: #9a6700;
+	}
+	.readme-alert-caution {
+		border-color: #cf222e;
+	}
+</style>

@@ -35,6 +35,9 @@
             nix.enable = true;
             tailwind.enable = true;
             astro.enable = true;
+            svelte.enable = true;
+            markdown.enable = true;
+            mdx.enable = true;
           };
         };
       in {

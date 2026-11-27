@@ -1,0 +1,21 @@
+---
+import Nodes from './Nodes.astro';
+import { parseMarkdown } from './parse';
+
+interface Props {
+	source: string;
+}
+
+const { source } = Astro.props;
+const nodes = parseMarkdown(source);
+---
+
+<div class="readme-markdown">
+	<Nodes nodes={nodes} />
+</div>
+
+<style>
+	.readme-markdown {
+		overflow-wrap: anywhere;
+	}
+</style>

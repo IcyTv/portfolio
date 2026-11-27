@@ -2,9 +2,9 @@
 import WithNavbar from '@/layouts/WithNavbar.astro';
 import Typewriter from '@/components/Typewriter.astro';
 import PinnedProject from '@/components/PinnedProject.astro';
-import { getProjects } from '@/data/projects';
+import { getFeaturedProjects } from '@/data/projects';
 
-const projects = await getProjects();
+const projects = await getFeaturedProjects();
 ---
 
 <WithNavbar>
@@ -42,12 +42,16 @@ const projects = await getProjects();
 		</div>
 	</div>
 
-	<div class="m-6">
+	<div class="m-6 flex flex-col">
 		<h2>Featured Work</h2>
-		<div class="">
+		<div class="xl:grid grid-cols-2">
 			{projects.map((project) => (
 				<PinnedProject {...project} />
 			))}
 		</div>
+
+		<a class="nb-btn nb-btn-accent m-8" href="/projects">
+			And more...
+		</a>
 	</div>
 </WithNavbar>

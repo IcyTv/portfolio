@@ -1,0 +1,24 @@
+---
+title: Project title
+---
+
+import Accordion from '@/components/Accordion.astro';
+import Readme from '@/components/project/Readme.astro';
+
+# Project name
+
+## Motivation
+
+_Describe why you started this project._
+
+## Design and implementation
+
+_Describe important decisions, challenges, or ideas._
+
+<Accordion title="Repository README">
+	<Readme source={props.project.readme} />
+</Accordion>
+
+## Future ideas
+
+_Describe potential improvements or lessons learned._

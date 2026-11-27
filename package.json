@@ -9,27 +9,40 @@
 		"preview": "astro preview"
 	},
 	"devDependencies": {
+		"@astrojs/compiler": "^4.0.0",
 		"@iconify-json/simple-icons": "^1.2.102",
 		"@iconify-json/withicons-brutal": "^1.2.0",
 		"@iconify/tailwind4": "^1.2.3",
 		"@types/bun": "latest",
+		"@types/jsdom": "^30.0.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-astro": "^1.1.2",
+		"prettier-plugin-svelte": "^4.1.1",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"tailwindcss": "^4.3.5"
 	},
 	"peerDependencies": {
-		"typescript": "^6"
+		"typescript": "^6.0.3"
 	},
 	"dependencies": {
-		"@astrojs/alpinejs": "^1.0.0",
-		"@neo-brutal-ui/core": "^1.0.0",
-		"@neo-brutal-ui/interactions": "^1.0.0",
-		"@neo-brutal-ui/theme-neo-brutal": "^1.0.0",
+		"@astrojs/markdown-satteri": "^0.4.10",
+		"@astrojs/mdx": "^8.1.6",
+		"@astrojs/svelte": "^9.1.6",
+		"@neo-brutal-ui/core": "https://github.com/IcyTv/neobrutalUI/releases/download/portfolio-58539d0/neo-brutal-ui-core-1.0.0.tgz",
+		"@neo-brutal-ui/interactions": "https://github.com/IcyTv/neobrutalUI/releases/download/portfolio-0da36458857e/neo-brutal-ui-interactions-1.0.0.tgz",
+		"@neo-brutal-ui/theme-neo-brutal": "https://github.com/IcyTv/neobrutalUI/releases/download/portfolio-0da36458857e/neo-brutal-ui-theme-neo-brutal-1.0.0.tgz",
+		"@octokit/plugin-paginate-graphql": "^6.0.0",
 		"@tailwindcss/vite": "^4.3.5",
-		"@types/alpinejs": "^3.17.0",
-		"alpinejs": "^3.17.5",
 		"astro": "^7.4.11",
-		"octokit": "^5.0.5"
+		"dompurify": "^3.4.18",
+		"entities": "^9.0.0",
+		"fuse.js": "^7.5.0",
+		"github-slugger": "^2.0.0",
+		"highlight.js": "^11.12.0",
+		"jsdom": "^31.0.1",
+		"marked": "^18.2.0",
+		"marked-footnote": "^1.4.0",
+		"octokit": "^5.0.5",
+		"svelte": "^5.57.3"
 	}
 }

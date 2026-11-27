@@ -1,0 +1,30 @@
+---
+import hljs from './highlight';
+import { sanitizedHighlight } from './security';
+import type { MarkdownNode } from './parse';
+import CodeCopyButton from './CodeBlockCopy.svelte';
+
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'code' }>;
+}
+
+const {
+	node: { text, language },
+} = Astro.props;
+const name = language?.trim().split(/\s+/)[0] || 'plaintext';
+const highlighted = hljs.getLanguage(name)
+	? sanitizedHighlight(hljs.highlight(text, { language: name }).value)
+	: undefined;
+---
+
+<div class="nb-code-block mb-6!" data-nb-code-block>
+	<div class="nb-code-block-header">
+		<span class="nb-code-block-lang">{name}</span>
+		<div class="nb-code-block-actions">
+			<CodeCopyButton client:load text={text} />
+		</div>
+	</div>
+	<div class="nb-code-block-body">
+		<pre class="nb-code-block-pre"><code class="nb-code-block-code hljs">{highlighted === undefined ? text : <Fragment set:html={highlighted} />}</code></pre>
+	</div>
+</div>

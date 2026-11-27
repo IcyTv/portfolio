@@ -1,0 +1,13 @@
+---
+import Markdown from '@/components/markdown/Markdown.astro';
+
+interface Props {
+	source?: string;
+}
+
+const { source } = Astro.props;
+---
+
+<article class="readme nb-card m-12 p-4">
+	<Markdown source={source ?? 'No readme in the project'} />
+</article>

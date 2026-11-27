@@ -1,0 +1,15 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+const attributes = {
+	...node.attributes,
+	...(node.semantic === 'quote' ? { class: 'readme-quote' } : {}),
+};
+---
+
+<blockquote {...attributes}>
+	<slot />
+</blockquote>

@@ -1,0 +1,41 @@
+---
+interface Props {
+	title: string;
+	open?: boolean;
+}
+
+const { title, open = false } = Astro.props;
+---
+
+<details open={open}>
+	<summary>{title}</summary>
+	<slot />
+</details>
+
+<style>
+	details {
+		margin-block: 1.5rem;
+		border: 2px solid var(--nb-base-content);
+		background: var(--nb-base-100);
+	}
+
+	summary {
+		padding: 0.8rem 1rem;
+		cursor: pointer;
+		font-weight: 700;
+		background: var(--nb-base-200);
+	}
+
+	summary:focus-visible {
+		outline: 3px solid var(--nb-primary);
+		outline-offset: 3px;
+	}
+
+	details[open] > summary {
+		border-bottom: 2px solid var(--nb-base-content);
+	}
+
+	details :global(.readme) {
+		margin: 1rem;
+	}
+</style>

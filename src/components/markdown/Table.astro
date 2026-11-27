@@ -1,0 +1,19 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+---
+
+{node.semantic === 'table' ? (
+	<div class="nb-table-wrapper">
+		<table {...node.attributes} class="nb-table nb-table-zebra">
+			<slot />
+		</table>
+	</div>
+) : (
+	<table {...node.attributes}>
+		<slot />
+	</table>
+)}

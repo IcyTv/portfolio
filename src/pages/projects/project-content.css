@@ -1,0 +1,88 @@
+.project-content {
+	width: min(100% - 2rem, 72ch);
+	margin: 2rem auto 4rem;
+	color: var(--nb-base-content);
+	line-height: 1.7;
+	overflow-wrap: anywhere;
+}
+
+.project-content :where(h1, h2, h3, h4, h5, h6):not(.readme *) {
+	margin-block: 2em 0.6em;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.project-content :where(h1, h2):not(.readme *) {
+	border-bottom: 2px solid var(--nb-base-300);
+	padding-bottom: 0.3em;
+}
+
+.project-content :where(h1):not(.readme *) {
+	font-size: 2.25rem;
+}
+.project-content :where(h2):not(.readme *) {
+	font-size: 1.75rem;
+}
+.project-content :where(h3):not(.readme *) {
+	font-size: 1.4rem;
+}
+.project-content :where(h4, h5, h6):not(.readme *) {
+	font-size: 1.15rem;
+}
+
+.project-content :where(p, ul, ol, blockquote, pre, table, hr):not(.readme *) {
+	margin-block: 1em;
+}
+
+.project-content :where(ul, ol):not(.readme *) {
+	padding-inline-start: 1.5em;
+}
+
+.project-content :where(ul):not(.readme *) {
+	list-style: disc;
+}
+.project-content :where(ol):not(.readme *) {
+	list-style: decimal;
+}
+.project-content :where(a):not(.readme *) {
+	text-decoration: underline;
+}
+.project-content :where(a):not(.readme *):focus-visible {
+	outline: 2px solid var(--nb-primary);
+	outline-offset: 3px;
+}
+
+.project-content :where(blockquote):not(.readme *) {
+	border-inline-start: 4px solid var(--nb-primary);
+	padding-inline-start: 1rem;
+}
+
+.project-content :where(:not(pre) > code):not(.readme *) {
+	background: var(--nb-base-300);
+	padding: 0.1em 0.3em;
+}
+
+.project-content :where(pre):not(.readme *) {
+	overflow-x: auto;
+	padding: 1rem;
+	background: var(--nb-base-200);
+	border: 2px solid var(--nb-base-content);
+}
+
+.project-content :where(img):not(.readme *) {
+	max-width: 100%;
+	height: auto;
+}
+
+.project-content :where(table):not(.readme *) {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+}
+
+.project-content :where(th, td):not(.readme *) {
+	border: 1px solid var(--nb-base-content);
+	padding: 0.4em 0.7em;
+	text-align: left;
+}

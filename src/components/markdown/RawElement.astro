@@ -1,0 +1,17 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+const Tag = node.tag;
+const voidElements = new Set(['br', 'hr', 'img', 'input', 'wbr']);
+---
+
+{voidElements.has(node.tag) ? (
+	<Tag {...node.attributes} />
+) : (
+	<Tag {...node.attributes}>
+		<slot />
+	</Tag>
+)}

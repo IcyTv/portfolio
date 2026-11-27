@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { getProjects, type Project } from '@/data/projects';
+import WithNavbar from '@/layouts/WithNavbar.astro';
+import Readme from '@/components/project/Readme.astro';
+
+import './highlight.css';
+import './project-content.css';
+
+interface Props {
+	project: Project;
+}
+
+export const getStaticPaths = (async () => {
+	const projects = await getProjects();
+	if (import.meta.env.DEV) {
+		const { debugProject } = await import('@/data/debug-project');
+		if (!projects.some((project) => project.name === debugProject.name)) {
+			projects.push(debugProject);
+		}
+	}
+
+	return projects.map((project) => ({
+		params: { name: project.name },
+		props: { project },
+	}));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+
+const entry = (await getCollection('projects')).find(
+	(entry) => entry.id === project.name,
+);
+const Content = entry ? (await render(entry)).Content : undefined;
+const title =
+	typeof entry?.data.title === 'string' ? entry.data.title : project.name;
+---
+
+<WithNavbar title={title}>
+	{Content ? (
+		<div class="project-content">
+			<Content project={project} />
+		</div>
+	) : (
+		<Readme source={project.readme} />
+	)}
+</WithNavbar>

@@ -1,7 +1,11 @@
 ---
+import { getProjects } from '@/data/projects';
 import WithNavbar from '@/layouts/WithNavbar.astro';
+import ProjectList from '@/components/ProjectList.svelte';
+
+const projects = await getProjects();
 ---
 
 <WithNavbar>
-	<p>Projects</p>
+	<ProjectList client:load projects={projects} />
 </WithNavbar>

@@ -1,0 +1,388 @@
+---
+title: 'Subniri'
+author: 'IcyTv'
+---
+
+import Accordion from '@/components/Accordion.astro';
+import Readme from '@/components/project/Readme.astro';
+
+# Subniri
+
+An opinionated, configurable, fully-featured desktop shell.
+
+This page is dedicated to the process of writing this shell, how the project got to where it is now,
+why certain decisions were made, and what the future of the project looks like.
+
+If you're not interested in the development process, you can check out the <a href={props.project.url}><span class="icon-[simple-icons--github]"></span> GitHub page</a>
+which has more actionable information.
+
+## Motivation
+
+Subniri, as a project, was spawned out of a desire to have a cleaner interaction with my Linux GUI.
+When I switched to Linux full-time, I used the same programs a lot of other people were using: [waybar](https://github.com/alexays/waybar),
+[anyrun](https://github.com/anyrun-org/anyrun), etc.
+But while these programs are powerful, I could never get them to behave quite like I wanted.
+
+### The Problem
+
+I use bluetooth headphones, for their convenience.
+That means, I need a way to connect those headphones to my PC, and because bluetooth is kind of a shit protocol, I quite frequently needed to reconnect those headphones.
+I didn't just want to install a tray icon program, or pull in the entire GNOME or KDE ecosystems. I wanted to be more self-sufficient than that.
+That lead me to try lots of things... Custom shell scripts integrating with waybar, a plugin for anyrun that let me control bluetooth, but all of them were more hacks than
+proper solutions.
+
+I was also increasingly unhappy with the way my shell looked. It had very little personality.
+And it was very, very difficult to spend the hours it took to rice all of it, learning new, custom configurations,
+trying to figure out quirks of the programs I was using, wondering if there's a better way.
+
+### The solution opens itself up before me
+
+And then I stumbled across [Hyprpanel](https://github.com/Jas-SinghFSU/HyprPanel).
+
+![Hyprpanel screenshot](https://raw.githubusercontent.com/Jas-SinghFSU/HyprPanel/refs/heads/master/assets/hp1.png)
+
+And I was floored.
+
+Something this nice was possible? How did they do it?
+
+Now, if you spend enough time in [r/unixporn](https://www.reddit.com/r/unixporn/), you might not be as impressed as I was, but I find reddit unwieldy to navigate,
+and hadn't spent much time investigating proper rices.
+
+And yes, in retrospect it's kind of a mid rice, but I was hooked. How can I create that?
+
+The answer? Write a custom Desktop Shell.
+
+It has everything I'd want: A native, non-interpreted process, full(!) customization, custom interaction patterns, and so on.
+It's the ultimate stage of Linux ricing.
+
+I'd never really considered it, because I thought I'd have to go really deep into GUI programming, the Linux desktop and who knows what else.
+But this project showed me not only, that it was possible, but that there were existing frameworks to make it (relatively) easy to jump into.
+That's how they get you!
+
+## Initial prototypes
+
+I then started playing around.
+
+First, it was a bar, with some added functionality I wanted.
+
+Then I added a launcher to the scope, because why not. It would make it easier to write in the functionality I'd want.
+
+The first prototype was written using [rust](https://www.rust-lang.org/)[^1], [GTK](gtk-rs), and [Astal](https://aylur.github.io/astal/).
+
+And while Astal got me to get my foot in the door, I very quickly realized it didn't have all the features I wanted or needed, and so I started
+raw-dogging GTK (in rust).
+
+I got quite far, but with a compromise: Polish (mainly animations) would come later.
+
+### The first roadblock
+
+And then I tried to do animations...
+
+If you have any experience with GTK, you, like me, might come away with the impression that the team behind GTK hates animations.
+
+Which is weird, because GNOME has very polished animations.
+
+Now, I'm sure there's ways to do this, but, the person that I am, I choose this as an opportunity to pivot.
+
+In my research, I'd found a bunch of other, better(?), more polished projects using Quickshell. And my rust-GTK code was getting really annoying to work with[^2].
+
+### The rewrite
+
+So I chose to pivot.
+
+Because surely [Quickshell](https://quickshell.dev/) would be a better framework to use, right?
+I had dismissed it initially, because I had read unkind things about the rust-qt bridge, but surely it couldn't be that bad...
+
+And to be honest? It was pretty good.
+
+Animations were easy to implement, and the framework was very well thought out. It was a joy to work with.
+
+I did a bunch of experimentation in this prototype, and I learned a whole lot.
+For example, I learned, how hard proper UI design is. Just copying Hyprpanel wasn't looking nice.
+
+### A quick rant about wayland
+
+I tried finding a UI style that was speaking to me, but I wasn't having much luck, so I instead chose a technically impressive UI style: Glassmorphism.
+
+Glassmorphism is a UI style popularized by Apple on their newer Phones, and with their VR/AR Glass thing,
+and focuses on frosted glass-like surfaces, that interact with a user's motions, refracts backgrounds, etc.
+
+Now, for a normal wayland window, this kind of effect is unthinkable. It would require the compositor to actually render a window that way.
+
+However, for a desktop shell, we have a lot more freedom, because we use the [xdg-shell](https://wayland.app/protocols/xdg-shell) protocol, which allows us to draw on top of other surfaces,
+pin surfaces, do some cool compositor shenanigans, etc.
+
+And [niri](https://github.com/niri-wm/niri) had recently added support for transparency. It seems like a match made in heaven.
+
+And it was, until I wanted to implement tilting for the surfaces.
+
+Tilting is one of those things, that makes glassmorphism feel alive. Moving your cursor to the edge of a surface tilts it away just slightly and changes the specular highlight.
+Without this physical interaction, glassmorphism just looks like a very bad imitation of material UI.
+
+Well... As you might imagine, this is one of those things wayland devs weren't thinking about when designing their protocols.
+Because surely, noone would ever want to have custom transforms for wayland surfaces.
+
+It's the same reason why Multi-Window support in wayland is still barely supported (See [this video](https://www.youtube.com/watch?v=NNNjuKf9U2Q) for the crazieness that is wayland development):
+
+Because some wayland devs can't imagine a world, in which someone would do something crazy like build a multi-window application, or try to matrix-transform wayland surfaces.
+
+Surely, a blur, that renders only a blurred version of the wallpaper, while ommiting windows, in a rectangle is enough.
+
+And we, of course, have to think about the attack vectors that COULD be used. Sure, they never have been, and bad actors are much, much, much more likely to exploit something that doesn't even involve
+the renderer, but it's better to be increadibly paranoid, because we don't want to be X11, right?
+
+Puhh... As you might notice, I'm a little salty about this, but I think it's a good example of the kinds of problems you run into when trying to do something "cool" on Linux.
+
+### Another rewrite
+
+So: No glassmorphism. And I went scouting for another UI style.
+
+And then, in one of the most unlikely places, I found it.
+
+[https://neobrutalism.dev](https://neobrutalism.dev)
+
+**Neobrutalism**.
+
+Now, the resason I say this was unlikely is, because the projects that build the support infrastructure for something like that are barely known.
+
+[Neo Brutalism UI](https://github.com/williexiaogang/neobrutalUI), a CSS implementation of the neobrutalism style, built on top of tailwind has 1 Star, at the time of writing. And that star is by me.
+Or [Neobrutalism Components](https://github.com/ekmas/neobrutalism-components), which has just below 6k stars, relying on React and shadcn for their components.
+
+Compare that with another opinionated tailwind-based Component collection, [DaisyUI](https://daisyui.com/), which has 42k stars, and is a very well-known project.
+
+I fell in love with that style, in part, because it looks like the comic books I liked to read.
+
+### Aimlessness
+
+With the UI style settled, I wrote a bunch of stuff using Quickshell, a bunch of unfinished features, cool functionality, and so on.
+
+But my perfectionist mindset when it comes to my tools was acting up again.
+
+While the [QT bindings](https://github.com/KDAB/cxx-qt) I was using are a marvel of engineering, they're also pretty much as far from "good" rust as you can get.
+
+I tried just pushing through it, but repeating the same boilerplate over and over again, wondering why something wasn't working and having to write JS glue code was irking me too much.
+
+So, another rewrite it was.
+
+At first I tried clinging to the seperation of business logic and UI, trying to use [slint](https://slint.dev/), I eventually landed on [iced](https://iced.rs).
+
+## Why iced?
+
+iced describes itself as an ELM-inspired, cross-platform GUI library for Rust, focused on simplicity and type-safety.
+
+The reason I chose it is more simple, however. System76 is using it for [cosmic](https://github.com/pop-os/cosmic-epoch), and it is written in pure rust.
+
+That means, there's some weight behind its development, where a company showed, it's possible to write a whole Desktop Environment in iced, and I don't have to hack in rust support.
+Everything runs natively, there's no bindings, interpreted scripting-languages and I can let the rust compiler trace lifetimes.
+
+I also didn't have to hack the already hacky [slint xdg-shell integration](https://github.com/VimYoung/Spell) to make it work.
+
+Don't get me wrong, there are plenty of hacks, but most of the hard part is done by someone else.
+
+iced has pretty good support for xdg-shell with the imaginatively named [exwlshelleventloop](https://github.com/waycrate/exwlshelleventloop) crate (I've become surprisingly good at remembering that name...).
+
+Once I got used to the event-drive model, it was a joy to work with.
+
+## Design and Implementation
+
+subniri is written as a monorepo, containing a bunch of different, optional components.
+All of these components have (more or less good) puns of the overarching "frost" theme as their names.
+
+### Permafrostd
+
+Permafrostd is the underlying daemon, that handles all the longest-running, non-UI tasks required for the proper functioning of the shell.
+
+It handles everything from scheduling nightlight events, communicating with the optional Spotify and HomeAssistant integrations, to theme selection, battery indication and app discovery.
+
+### Polarbar
+
+This is the most visually obvious component of the shell.
+
+It's the part that started this whole project: A functinal, good-looking bar.
+
+It's made up of (currently hardcoded) modules, each of which can open up popups for more functionality.
+
+#### System Menu
+
+The system menu is inspired by andriod's quick-tiles systems. It allows users to:
+
+- Quickly enable/disable wifi and bluetooth
+- Mute and unmute the microphone or speakers
+- Call into the HomeAssistant integration
+- Switch themes
+- Change nightlight parameters
+
+The layout of it's popup is configurable, based on an "infinitely-large" grid, where each widget can take up an arbitrary amount of space.
+
+The widgets themselves can respond to size changes, and display more or less configuration options based on the available space.
+
+#### Taskbar
+
+The current taskbar is niri-only.
+
+I hope to, in the future, add support all wayland compositors, but that is difficult at the moment, because of wayland.
+I'm not going to rant again. Suffice it to say, that the intended wayland protocol doesn't expose window layouts, because that might pose a potential security risk to some applications.
+
+Therefore, the taskbar uses [niri-ipc](https://docs.rs/niri-ipc/latest/niri_ipc/) to communicate directly with niri, to keep the order of its app icons visually the same as the apps are layed out in the compositor.
+
+It collapses non-focused workspaces into a single button, showing at most 4 app icons.
+
+#### Media Player
+
+This was one of those inciting factors for this project.
+
+The media module uses [mpris](https://specifications.freedesktop.org/mpris/latest/) to discover and control all kinds of media players.
+It always "focuses" one media player (not neccesarily the playing one), and lets users freely switch between discovered players.
+
+An attempt has been made to filter out invalid/nonsensical players, but I'm sure I missed a bunch of edge-cases (for example what happens with the KDE browser plugin?).
+
+It also has integration with spotify's "saved tracks" feature, allowing users to "like" or "unlike" tracks straight from the widget.
+
+The focusing button works only on niri, and tries to bring the active player into focus. This has the potential to fail, since MPRIS doesn't expose niri window ids.
+
+The scrubber is my best compromise. It tries to reflect the current position of the player, but MPRIS isn't particularly responsive when it comes to the current playback position.
+It also doesn't write back to mpris, because that has, in the past, caused issues, specifically with YouTube (not with other browser-based players), where an initial playback sync would reposition the youtube playback head...
+
+If you want to contribute to this project, this would be a great place to start. I currently don't have the inclenation to fix this.
+
+#### Audio Controls
+
+The audio controls are pipewire-native.
+
+I know, relying on pipewire-pulse would have been easier, but I want to make this project as self-contained as I can.
+I want to accomodate to user's setups, I don't want users to have to accomodate this [^3].
+
+Currently, they only support changing the volume of the active speaker, either through the popup or by scrolling on the module (button in the bar) itself.
+This is one of those places I plan on improving once I get around to it.
+
+The vision is for it to be like a stripped down version of [PulseAudio Volume Control](https://freedesktop.org/software/pulseaudio/pavucontrol/) for pipewire, with a companion application.
+I just currently don't have the need for this, so I haven't gotten around to the implementation.
+
+#### Network Controls
+
+The network control module shows the active network, wifi or ethernet, and it allows for enabling or disabling wifi, and scanning for networks.
+
+Connection itself isn't implemented yet, and there's some UI issues with wifi, mostly because I don't regularly use wifi.
+
+It also currently is only written for NetworkManager.
+
+#### Bluetooth
+
+The bluetooth module is a bit of a mess.
+
+The bar component shows the activity state of one bluetooth adapter (active, disabled, etc.) and it shows the number of devices connected.
+
+The popup shows a listy of connected and paired bluetooth devices.
+
+In the future, I want to be able to do scans, connections, etc.
+
+#### Clock
+
+The clock widget shows the current time and date (obviously).
+
+A second-based timer is available in the popup.
+
+Also in the popup is a half-done calendar implementation. The events for this calendar are managed by [permafrostd](#permafrostd).
+The calendar is functional, but the events need a lot more work to be in any way usable.
+
+Currently, the popup also tries to show tray icons.
+The tray icon specification on Linux is a mess, so we do our best.
+There's edge-cases, like Discord not registering, but in general it works pretty well.
+However, tray icons will move to the [notifications](#notifications) module in the future.
+
+#### Notifications
+
+I honestly don't know how I haven't gotten around to this yet...
+I wrote a notification backend for the QT implementation of this project, but haven't done that here yet.
+
+The plan is to implement the [Desktop Notification Spec](https://specifications.freedesktop.org/notification/latest/).
+
+The module will show a list of notifications, and it will likely also be responsible for drawing the notification popups themselves.
+
+Once this is implemented, I will change user-feedback (which currently exists mostly in logs) to also show up here. Stuff like failed startups, daemon errors, etc. will show up here.
+
+### Avalaunch
+
+Avalaunch is the launcher for subniri.
+
+It's, in some ways, inspired by the MacOS Finder. It (currently) supports:
+
+- Application launching
+- Calculator
+- Filename search
+- Some basic nix stuff
+
+The goal is to support a bunch of utility stuff, including emojis, fulltext file search, etc. natively,
+and then to expose a proper plugin provider API.
+
+The plugin API will require a whole lot of work and consideration, because, after my experience with anyrun, I want to support async IO.
+That, however, is definitely unstable API, meaning, there either needs to be a wrapper, or a pinned rustc requirement.
+
+The plugin API will probably only natively support rust, but with some work (not by me), it should be possible to write bindings for other languages.
+
+The launcher is also intended to be used as a daemon, to speed up its launch speed. It's the worst feeling, when you press the shortcut to open the launcher and then have to wait before being able to type anything.
+While iced initialization isn't hugely expensive, it still needs to do communication with graphics drivers, etc, that can be skipped.
+
+There will be a proper optimization pass in the future to make sure, that, hopefully, no matter how fast you type, avalaunch will never drop any inputs.
+
+### Icepickd
+
+Icepicd is the indexer daemon for subniri.
+
+It's responsible for indexing files across the system, bundle them into a tantivity database and then exposing a search API to [avalaunch](#avalaunch) and [fileberg](#fileberg).
+
+It's separated, because the process of indexing is quite expensive, so if you need the performance, stop the indexer for the moment.
+
+In the future, I might separate the process of indexing, and the process of exposing the search API (moving the actual searching to [permafrostd](#permafrostd)), so that ONLY the indexing path gets stopped, not the whole search.
+
+### Thawth
+
+Thawth is responsible for thawing the authentication state using polkit. (Yes, very bad pun, I know).
+
+It's a [polkit](https://github.com/polkit-org/polkit) agent (NOT a privileged process), that follows subniri's theming to ask the user to authenticate tasks.
+
+Currently, only password input is supported, but I plan on adding support for security keys, biometrics, etc in the future.
+
+### Snowconf
+
+This is the settings GUI for subniri.
+
+Nothing should be only doable here. For example, configuration can also be done through your prefered text editor.
+
+In the future, this (or more likely a daemon) will more closely integrate with settings outside of subniri, for example with the [settings spec](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Settings.html)/
+
+The implementation of the actual config is explained [here](#configuration)
+
+### Fileberg
+
+This is where feature creep really hit me.
+
+Fileberg is subniri's file manager.
+
+It supports mounting drives, network shares, proper copy progress, etc, etc.
+
+It's (supposed to be) very powerful, fully featured, and highly configurable.
+
+You can, for example, tag files with a powerful tagging system.
+You can also favorite context actions, control the whole file manager using only your keyboard, etc.
+
+It supports the [freedesktop trash specification](https://specifications.freedesktop.org/trash/latest/), including across filesystem boundaries.
+
+Undo and Redo also work for almost all actions, including for file replacing (fileberg keeps a backup of the replaced file(s)).
+
+At least some care has been taken to make operations (including privileged ones) safe and somewhat atomic, but Linux lacks the facilities for a lot of proper atomic operations.
+
+### Iceout
+
+This is the least interesting application, just providing power management options for the system, like sleep, hibernation or shutdown.
+It also provides a gui for logout and locking.
+
+## Future Plans
+
+## Footnotes
+
+[^1]: Why Rust? Because I've been writing Rust for a long time, and it's a great language to write performant, systems-level code in. Not because of AI, mostly, because it just wasn't good enough yet.
+
+[^2]: In general, Rust and GTK pair quite nicely, but there's a bunch of idiosyncrasies that make it kind of difficult to work with. Writing "proper" rust becomes quite hard, there's stuff in a million places you have to make sure to keep up-to-date, etc. I'm sure it can be really awesome to write, but I had lost the spark.
+
+[^3]: I know, the project is currently pretty bad at this, relying on dbus, niri, etc. but I plan on changing at least some of that in the future.

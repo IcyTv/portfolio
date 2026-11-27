@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Honk:MORF@15&display=swap');
 
 @import 'tailwindcss';
+@import '@neo-brutal-ui/core/tailwind';
 @import '@neo-brutal-ui/theme-neo-brutal/css';
 @plugin '@iconify/tailwind4';
 
@@ -151,3 +152,10 @@
 /* 	src: url("https://fonts.gstatic.com/s/honk/v1/0nkuM8g5k4r6J3x7e2Y.woff2") */
 /* 		format("woff2"); */
 /* } */
+
+.nb-kbd-static {
+	box-shadow: none;
+	transform: none;
+	transition: none;
+	pointer-events: none;
+}

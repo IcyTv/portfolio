@@ -1,0 +1,29 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+const Tag = node.tag as 'ol' | 'ul';
+const attributes = {
+	...node.attributes,
+	...(node.semantic === 'list'
+		? {
+				class: `nb-list ${node.tag === 'ol' ? 'nb-list-numbered' : 'nb-list-bulleted'}`,
+			}
+		: {}),
+};
+---
+
+<Tag
+	class:list={[
+		'nb-list nb-list-striped mb-6!',
+		{
+			'nb-list-bulleted': Tag === 'ul',
+			'nb-list-numbered': Tag === 'ol',
+		},
+	]}
+	{...attributes}
+>
+	<slot />
+</Tag>

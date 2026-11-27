@@ -1,0 +1,11 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+---
+
+<tr {...node.attributes}>
+	<slot />
+</tr>

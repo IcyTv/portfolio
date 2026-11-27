@@ -1,0 +1,16 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+const attributes = {
+	...node.attributes,
+};
+---
+
+<li class="nb-list-item" {...attributes}>
+	<p>
+		<slot />
+	</p>
+</li>

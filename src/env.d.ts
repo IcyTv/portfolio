@@ -1,3 +1,3 @@
 interface Window {
-	Alpine: import('alpinejs').Alpine;
+	toggleTheme: () => void;
 }

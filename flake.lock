@@ -102,11 +102,11 @@
         "nixvim": "nixvim"
       },
       "locked": {
-        "lastModified": 1794582925,
-        "narHash": "sha256-UQ+69oUGAh5vqM61Wcj7VXIY3Wk6TjPmkAwGViUPLhY=",
+        "lastModified": 1794850088,
+        "narHash": "sha256-75FraJ5KP3ZcfOBswtYa/Nf+8p6j/Y2SMa2/XFd3Lq8=",
         "owner": "IcyTv",
         "repo": "nvim.nix",
-        "rev": "a78ff746ad4203980a72dcc4d10e32d88baec967",
+        "rev": "0ede2db71be9aa35d4d3a65312f59951f234b836",
         "type": "github"
       },
       "original": {

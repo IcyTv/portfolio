@@ -1,0 +1,24 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+const Tag = node.tag as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+---
+
+<Tag
+	class:list={[
+		'mb-6 border-b border-b-nb-base-300 font-bold mt-2',
+		{
+			'text-4xl': Tag === 'h2',
+			'text-3xl': Tag === 'h3',
+			'text-2xl': Tag === 'h4',
+			'text-xl': Tag === 'h5',
+			'text-lg': Tag === 'h6',
+		},
+	]}
+	{...node.attributes}
+>
+	<slot />
+</Tag>

@@ -1,0 +1,9 @@
+---
+import type { MarkdownNode } from './parse';
+interface Props {
+	node: Extract<MarkdownNode, { kind: 'element' }>;
+}
+const { node } = Astro.props;
+---
+
+<input class="nb-checkbox" {...node.attributes} />

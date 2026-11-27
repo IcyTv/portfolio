@@ -1,0 +1,128 @@
+@reference '../../styles/global.css';
+
+:root,
+[data-theme='neo-brutal'] {
+	--readme-keyword: var(--color-red-700);
+	--readme-title: var(--color-purple-700);
+	--readme-attribute: var(--color-blue-700);
+	--readme-string: var(--color-cyan-800);
+	--readme-builtin: var(--color-orange-700);
+	--readme-comment: var(--color-gray-600);
+	--readme-tag: var(--color-green-700);
+	--readme-bullet: var(--color-yellow-800);
+	--readme-addition-bg: var(--color-green-50);
+	--readme-addition: var(--color-green-700);
+	--readme-deletion-bg: var(--color-red-50);
+	--readme-deletion: var(--color-red-700);
+}
+
+@media (prefers-color-scheme: dark) {
+	html:not([data-theme]) {
+		--readme-keyword: var(--color-red-400);
+		--readme-title: var(--color-purple-300);
+		--readme-attribute: var(--color-blue-300);
+		--readme-string: var(--color-cyan-300);
+		--readme-builtin: var(--color-orange-300);
+		--readme-comment: var(--color-gray-400);
+		--readme-tag: var(--color-green-300);
+		--readme-bullet: var(--color-yellow-300);
+		--readme-addition-bg: var(--color-green-950);
+		--readme-addition: var(--color-green-200);
+		--readme-deletion-bg: var(--color-red-950);
+		--readme-deletion: var(--color-red-200);
+	}
+}
+
+[data-theme='neo-brutal-dark'] {
+	--readme-keyword: var(--color-red-400);
+	--readme-title: var(--color-purple-300);
+	--readme-attribute: var(--color-blue-300);
+	--readme-string: var(--color-cyan-300);
+	--readme-builtin: var(--color-orange-300);
+	--readme-comment: var(--color-gray-400);
+	--readme-tag: var(--color-green-300);
+	--readme-bullet: var(--color-yellow-300);
+	--readme-addition-bg: var(--color-green-950);
+	--readme-addition: var(--color-green-200);
+	--readme-deletion-bg: var(--color-red-950);
+	--readme-deletion: var(--color-red-200);
+}
+
+.readme
+	.hljs
+	:is(
+		.hljs-doctag,
+		.hljs-keyword,
+		.hljs-template-tag,
+		.hljs-template-variable,
+		.hljs-type,
+		.hljs-variable.language_
+	) {
+	color: var(--readme-keyword);
+}
+
+.readme .hljs .hljs-title {
+	color: var(--readme-title);
+}
+
+.readme
+	.hljs
+	:is(
+		.hljs-attr,
+		.hljs-attribute,
+		.hljs-literal,
+		.hljs-meta,
+		.hljs-number,
+		.hljs-operator,
+		.hljs-variable,
+		.hljs-selector-attr,
+		.hljs-selector-class,
+		.hljs-selector-id
+	) {
+	color: var(--readme-attribute);
+}
+
+.readme .hljs :is(.hljs-regexp, .hljs-string) {
+	color: var(--readme-string);
+}
+
+.readme .hljs :is(.hljs-built_in, .hljs-symbol) {
+	color: var(--readme-builtin);
+}
+
+.readme .hljs :is(.hljs-comment, .hljs-code, .hljs-formula) {
+	color: var(--readme-comment);
+}
+
+.readme
+	.hljs
+	:is(.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo) {
+	color: var(--readme-tag);
+}
+
+.readme .hljs .hljs-section {
+	@apply font-bold;
+	color: var(--readme-attribute);
+}
+
+.readme .hljs .hljs-bullet {
+	color: var(--readme-bullet);
+}
+
+.readme .hljs .hljs-emphasis {
+	@apply italic;
+}
+
+.readme .hljs .hljs-strong {
+	@apply font-bold;
+}
+
+.readme .hljs .hljs-addition {
+	background-color: var(--readme-addition-bg);
+	color: var(--readme-addition);
+}
+
+.readme .hljs .hljs-deletion {
+	background-color: var(--readme-deletion-bg);
+	color: var(--readme-deletion);
+}

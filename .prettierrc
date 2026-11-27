@@ -1,9 +1,14 @@
 {
-	"plugins": ["prettier-plugin-astro", "prettier-plugin-tailwindcss"],
+	"plugins": [
+		"prettier-plugin-astro",
+		"prettier-plugin-tailwindcss",
+		"prettier-plugin-svelte"
+	],
 	"arrowParens": "always",
 	"bracketSpacing": true,
 	"htmlWhitespaceSensitivity": "css",
 	"singleQuote": true,
 	"useTabs": true,
-	"tabWidth": 4
+	"tabWidth": 4,
+	"tailwindStylesheet": "./src/styles/global.css"
 }

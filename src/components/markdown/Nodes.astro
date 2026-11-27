@@ -1,0 +1,89 @@
+---
+import type { MarkdownNode } from './parse';
+import Alert from './Alert.astro';
+import CodeBlock from './CodeBlock.astro';
+import Text from './Text.astro';
+import Paragraph from './Paragraph.astro';
+import Heading from './Heading.astro';
+import Link from './Link.astro';
+import Image from './Image.astro';
+import Strong from './Strong.astro';
+import Emphasis from './Emphasis.astro';
+import Deleted from './Deleted.astro';
+import InlineCode from './InlineCode.astro';
+import LineBreak from './LineBreak.astro';
+import HorizontalRule from './HorizontalRule.astro';
+import List from './List.astro';
+import ListItem from './ListItem.astro';
+import TaskItem from './TaskItem.astro';
+import Checkbox from './Checkbox.astro';
+import Quote from './Quote.astro';
+import Table from './Table.astro';
+import TableHead from './TableHead.astro';
+import TableBody from './TableBody.astro';
+import TableRow from './TableRow.astro';
+import TableCell from './TableCell.astro';
+import Footnotes from './Footnotes.astro';
+import FootnoteLabel from './FootnoteLabel.astro';
+import FootnoteBackref from './FootnoteBackref.astro';
+import Superscript from './Superscript.astro';
+import RawElement from './RawElement.astro';
+
+interface Props {
+	nodes: MarkdownNode[];
+}
+
+const { nodes } = Astro.props;
+const kinds = { text: Text, code: CodeBlock, alert: Alert };
+const semantics = {
+	list: List,
+	'list-item': ListItem,
+	'task-item': TaskItem,
+	quote: Quote,
+	table: Table,
+	footnotes: Footnotes,
+	'footnote-label': FootnoteLabel,
+	'footnote-backref': FootnoteBackref,
+};
+const elements = {
+	p: Paragraph,
+	h1: Heading,
+	h2: Heading,
+	h3: Heading,
+	h4: Heading,
+	h5: Heading,
+	h6: Heading,
+	a: Link,
+	img: Image,
+	strong: Strong,
+	em: Emphasis,
+	del: Deleted,
+	code: InlineCode,
+	br: LineBreak,
+	hr: HorizontalRule,
+	ul: List,
+	ol: List,
+	li: ListItem,
+	input: Checkbox,
+	blockquote: Quote,
+	table: Table,
+	thead: TableHead,
+	tbody: TableBody,
+	tr: TableRow,
+	th: TableCell,
+	td: TableCell,
+	sup: Superscript,
+};
+---
+
+{nodes.map((node) => {
+	const Component =
+		node.kind === 'element'
+			? node.semantic
+				? semantics[node.semantic]
+				: (elements[node.tag as keyof typeof elements] ?? RawElement)
+			: kinds[node.kind];
+	// Keep recursive children adjacent: whitespace is meaningful in inline markup.
+	// prettier-ignore
+	return <Component node={node}>{'children' in node && <Astro.self nodes={node.children} />}</Component>;
+})}
